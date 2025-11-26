@@ -56,8 +56,13 @@ public class Version {
                 Version padre = Version.of(padreInfo, libraryResolver);
 
                 versionJson.assetIndex = padre.versionJson.assetIndex;
-                versionJson.arguments.jvm.addAll(padre.versionJson.arguments.jvm);
-                versionJson.arguments.game.addAll(padre.versionJson.arguments.game);
+
+                //Minecraft Legacy version dont have argument section
+                ArgumentsJson argumentModern = versionJson.arguments;
+                if(argumentModern != null) {
+                    versionJson.arguments.jvm.addAll(padre.versionJson.arguments.jvm);
+                    versionJson.arguments.game.addAll(padre.versionJson.arguments.game);
+                }
 
                 return padre;
             }

@@ -37,7 +37,6 @@ public class MinecraftVersionsManager {
         for (File versionDir : versionsFolder.listFiles()) {
             if (versionDir.isDirectory()) {
                 String versionId = versionDir.getName();
-                // Solo agregar si no existe
                 versiones.putIfAbsent(versionId, VersionInfo.ofLocal(versionId));
             }
         }
@@ -56,7 +55,7 @@ public class MinecraftVersionsManager {
                 versiones.put(id, VersionInfo.of(version));
             }
         }catch (Exception e){
-            e.printStackTrace();
+           System.err.println("No se a podido cargar las versiones remotas, parece que no hay conexion a internet");
         }
     }
 
@@ -65,7 +64,7 @@ public class MinecraftVersionsManager {
         checkCompability(elegida);
         Version version = Version.of(elegida);
         if(version.checkAssetsAndLibsIntegrity()){
-            VersionRunner.run(version, "a", null, UUID.randomUUID());
+            VersionRunner.run(version, "RuriNeko2", null, null);
         }
     }
 

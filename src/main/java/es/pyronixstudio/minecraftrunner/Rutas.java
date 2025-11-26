@@ -1,7 +1,9 @@
 package es.pyronixstudio.minecraftrunner;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Function;
 
 public class Rutas {
@@ -32,5 +34,7 @@ public class Rutas {
     public static final Function<String, Path> SPECIFIC_VERSION_FOLDER = VERSIONS_FOLDER::resolve;
     public static final Function<String, Path>  VERSION_CLIENT_JAR = idVerion -> SPECIFIC_VERSION_FOLDER.apply(idVerion).resolve(String.format("%s.jar",idVerion));
     public static final Function<String, Path> VERSION_JSON_FILE = version -> SPECIFIC_VERSION_FOLDER.apply(version).resolve(String.format("%s.json",version));
+
+    public static final Function<String, UUID> OFFLINE_UUID = name -> UUID.nameUUIDFromBytes(String.format("OfflinePlayer:%s",name).getBytes(StandardCharsets.UTF_8));
 
 }

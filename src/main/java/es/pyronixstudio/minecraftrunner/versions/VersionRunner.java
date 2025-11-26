@@ -34,7 +34,7 @@ public class VersionRunner {
         this.version = version;
         this.username = userName;
         this.token = token;
-        this.uuid = uuid;
+        this.uuid = uuid == null ? Rutas.OFFLINE_UUID.apply(userName) : uuid;
         this.nativePath = Rutas.SPECIFIC_VERSION_FOLDER.apply(version.versionJson.id).resolve("natives");
     }
     private void generateArguments(){
@@ -57,6 +57,9 @@ public class VersionRunner {
         addGameArgument("auth_access_token","0");
         addGameArgument("user_type", "legacy");
         addGameArgument("version_type", json.type);
+
+        //LEGACY ARGUMENT ITS REQUIERED FOR LEGACY VERSION ITS CRASH WHITOUT THIS
+        addGameArgument("user_properties","{}");
 
 
         //ANTIGUOS ARGUMENTOS;

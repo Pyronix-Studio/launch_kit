@@ -58,9 +58,6 @@ public class VersionRunner {
         addGameArgument("user_type", "legacy");
         addGameArgument("version_type", json.type);
 
-        //LEGACY ARGUMENT ITS REQUIERED FOR LEGACY VERSION ITS CRASH WHITOUT THIS
-        addGameArgument("user_properties","{}");
-
 
         //ANTIGUOS ARGUMENTOS;
         if(json.arguments == null){
@@ -84,6 +81,12 @@ public class VersionRunner {
     }
 
     private void oldArguments() {
+
+        //LEGACY ARGUMENT ITS REQUIERED FOR LEGACY VERSION ITS CRASH WHITOUT THIS
+        addGameArgument("user_properties","{}");
+        addGameArgument("game_assets", Rutas.LEGACY_RESOURCE_FOLDER.toAbsolutePath());
+
+
         finalArgumentToStart.add(String.format("-Djava.library.path=%s", jvmArguments.get("${natives_directory}")));
         finalArgumentToStart.add(String.format("-Djna.tmpdir=%s", jvmArguments.get("${natives_directory}")));
         finalArgumentToStart.add(String.format("-Dorg.lwjgl.system.SharedLibraryExtractPath=%s", jvmArguments.get("${natives_directory}")));

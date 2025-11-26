@@ -19,9 +19,9 @@ public class Resource {
         this.asset = asset;
     }
 
-    public void check() {
+    public void check(boolean old) {
         String originalSha1 = asset.hash;
-        Path path = Rutas.ASSET_FILE.apply(originalSha1);
+        Path path = old ? Rutas.LEGACY_RESOURCE_FOLDER.resolve(asset.partialUrl): Rutas.ASSET_FILE.apply(originalSha1);
         File fichero = path.toFile();
         if (!fichero.exists() || !HashUtil.sha1(fichero).equals(originalSha1)) {
             fichero.getParentFile().mkdirs();

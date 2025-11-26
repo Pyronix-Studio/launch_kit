@@ -93,9 +93,10 @@ public class Version {
     private boolean checkAndDownloadResources() {
         AssetsIndex assetsIndex = versionJson.assetIndex;
         if (assetsIndex == null) return true;
+        boolean mapToResources = jsonAssets.mapToResources;
         for (Asset asset : jsonAssets.assets) {
             Resource resource = Resource.of(asset);
-            resource.check();
+            resource.check(mapToResources);
         }
         return true;
     }
@@ -151,12 +152,13 @@ public class Version {
 
             AssetsJsonIndex index = new AssetsJsonIndex();
             index.assets = new ArrayList<>();
-
+            // Leer map_to_resources correctamente
+            Object mtr = root.get("map_to_resources");
+            index.mapToResources = mtr instanceof Boolean ? (Boolean) mtr : false;
             for (Map.Entry<String, Map<String, Object>> entry : objects.entrySet()) {
                 Asset asset = new Asset();
-                asset.partialUrl = entry.getKey(); // la ruta
+                asset.partialUrl = entry.getKey();
                 asset.hash = (String) entry.getValue().get("hash");
-                // Si quieres, puedes mapear size también, agregando un campo en Asset
                 index.assets.add(asset);
             }
 

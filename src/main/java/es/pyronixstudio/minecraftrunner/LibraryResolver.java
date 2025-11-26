@@ -101,12 +101,15 @@ public class LibraryResolver {
 
         String[] partsA = vA.split("\\.");
         String[] partsB = vB.split("\\.");
-
-        int len = Math.max(partsA.length, partsB.length);
-        for (int i = 0; i < len; i++) {
-            int pA = i < partsA.length ? Integer.parseInt(partsA[i]) : 0;
-            int pB = i < partsB.length ? Integer.parseInt(partsB[i]) : 0;
-            if (pA != pB) return pA - pB;
+        try {
+            int len = Math.max(partsA.length, partsB.length);
+            for (int i = 0; i < len; i++) {
+                int pA = i < partsA.length ? Integer.parseInt(partsA[i]) : 0;
+                int pB = i < partsB.length ? Integer.parseInt(partsB[i]) : 0;
+                if (pA != pB) return pA - pB;
+            }
+        }catch (Exception e){
+            System.err.println("Se produjo un error al comparar versiones ignorando, si lanza lanza...");
         }
         return 0;
     }

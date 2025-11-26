@@ -13,6 +13,7 @@ import es.pyronixstudio.minecraftrunner.versions.VersionRunner;
 import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 public class MinecraftVersionsManager {
 
@@ -64,7 +65,7 @@ public class MinecraftVersionsManager {
         checkCompability(elegida);
         Version version = Version.of(elegida);
         if(version.checkAssetsAndLibsIntegrity()){
-            VersionRunner.run(version, null, null);
+            VersionRunner.run(version, "a", null, UUID.randomUUID());
         }
     }
 

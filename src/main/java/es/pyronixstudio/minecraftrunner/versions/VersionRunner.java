@@ -15,18 +15,26 @@ import java.util.*;
 
 public class VersionRunner {
 
-    public static void run(Version version, String token, UUID uuid){
-        new VersionRunner(version).run();
+
+
+    public static void run(Version version, String userName, String token, UUID uuid){
+        new VersionRunner(version, userName,token,uuid).run();
     }
 
     private final Version version;
-    private Map<String, String> gameArguments = new HashMap<>();
-    private Map<String, String> jvmArguments = new HashMap<>();
+    private final Map<String, String> gameArguments = new HashMap<>();
+    private final Map<String, String> jvmArguments = new HashMap<>();
+    private final String username;
+    private final String token;
+    private final UUID uuid;
 
-    private List<String> finalArgumentToStart = new ArrayList<>();
+    private final List<String> finalArgumentToStart = new ArrayList<>();
     private final Path nativePath;
-    private VersionRunner(Version version) {
+    private VersionRunner(Version version, String userName, String token, UUID uuid) {
         this.version = version;
+        this.username = userName;
+        this.token = token;
+        this.uuid = uuid;
         this.nativePath = Rutas.SPECIFIC_VERSION_FOLDER.apply(version.versionJson.id).resolve("natives");
     }
     private void generateArguments(){
@@ -34,18 +42,18 @@ public class VersionRunner {
         addJvmArgument("natives_directory", nativePath.toAbsolutePath());
         addJvmArgument("launcher_name","PyronixLauncher");
         addJvmArgument("launcher_version","21");
-        addJvmArgument("classpath",version.generateLibrariesClassPath());
+        addJvmArgument("classpath",version.libraryResolver.generateLibrariesClassPath());
         addJvmArgument("library_directory", Rutas.LIBRARY_DIR.toAbsolutePath());
-        if(version.inheritsFrom != null)
+        if(version.hasParent())
             addJvmArgument("version_name", version.inheritsFrom.versionJson.id);
         addJvmArgument("classpath_separator", File.pathSeparator);
 
-        addGameArgument("auth_player_name", "JoelGamer2");
+        addGameArgument("auth_player_name", username);
         addGameArgument("version_name", json.id);
         addGameArgument("game_directory", Rutas.GAME_DIR.toAbsolutePath());
         addGameArgument("assets_root", Rutas.ASSETS_FOLDER.toAbsolutePath());
         addGameArgument("assets_index_name",json.assetIndex.id);
-        addGameArgument("auth_uuid","80475336-c769-4305-893c-5be5cf3f043d");
+        addGameArgument("auth_uuid", uuid);
         addGameArgument("auth_access_token","0");
         addGameArgument("user_type", "legacy");
         addGameArgument("version_type", json.type);
@@ -131,7 +139,7 @@ public class VersionRunner {
         generateArguments();
 
         //Here we going to extract native lib into version folder
-        for(File nativeLib : version.nativesLib)
+        for(File nativeLib : version.libraryResolver.nativesLib)
             ExtractHelper.extraerJar(nativeLib, nativePath.toFile());
 
 

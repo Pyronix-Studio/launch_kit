@@ -11,7 +11,7 @@ public class ExtractHelper {
             outputDir.mkdirs();
             outputDir.getParentFile().mkdirs();
         }
-
+        System.out.printf("Extracting... %s%n",jarFile.getName());
         try (ZipInputStream zip = new ZipInputStream(new FileInputStream(jarFile))) {
             ZipEntry entry;
             while ((entry = zip.getNextEntry()) != null) {

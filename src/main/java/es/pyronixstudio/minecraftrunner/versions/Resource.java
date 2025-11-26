@@ -25,7 +25,7 @@ public class Resource {
         File fichero = path.toFile();
         if (!fichero.exists() || !HashUtil.sha1(fichero).equals(originalSha1)) {
             fichero.getParentFile().mkdirs();
-            DownloadHelper.download(Rutas.URL_RESOURCES.apply(originalSha1), path);
+            DownloadHelper.download(Rutas.URL_RESOURCES.apply(originalSha1), path, asset.partialUrl);
         }
     }
 

@@ -1,0 +1,167 @@
+package es.pyronixstudio.minecraftrunner.versions;
+
+import es.pyronixstudio.minecraftrunner.ExtractHelper;
+import es.pyronixstudio.minecraftrunner.MinecraftLaunch;
+import es.pyronixstudio.minecraftrunner.OS;
+import es.pyronixstudio.minecraftrunner.Rutas;
+import es.pyronixstudio.minecraftrunner.versions.jsonhelpers.ArgumentJson;
+import es.pyronixstudio.minecraftrunner.versions.jsonhelpers.Rule;
+import es.pyronixstudio.minecraftrunner.versions.jsonhelpers.VersionJson;
+
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.*;
+
+public class VersionRunner {
+
+    public static void run(Version version, String token, UUID uuid){
+        new VersionRunner(version).run();
+    }
+
+    private final Version version;
+    private Map<String, String> gameArguments = new HashMap<>();
+    private Map<String, String> jvmArguments = new HashMap<>();
+
+    private List<String> finalArgumentToStart = new ArrayList<>();
+    private final Path nativePath;
+    private VersionRunner(Version version) {
+        this.version = version;
+        this.nativePath = Rutas.SPECIFIC_VERSION_FOLDER.apply(version.versionJson.id).resolve("natives");
+    }
+    private void generateArguments(){
+        VersionJson json = version.versionJson;
+        addJvmArgument("natives_directory", nativePath.toAbsolutePath());
+        addJvmArgument("launcher_name","PyronixLauncher");
+        addJvmArgument("launcher_version","21");
+        addJvmArgument("classpath",version.generateLibrariesClassPath());
+        addJvmArgument("library_directory", Rutas.LIBRARY_DIR.toAbsolutePath());
+        if(version.inheritsFrom != null)
+            addJvmArgument("version_name", version.inheritsFrom.versionJson.id);
+        addJvmArgument("classpath_separator", File.pathSeparator);
+
+        addGameArgument("auth_player_name", "JoelGamer2");
+        addGameArgument("version_name", json.id);
+        addGameArgument("game_directory", Rutas.GAME_DIR.toAbsolutePath());
+        addGameArgument("assets_root", Rutas.ASSETS_FOLDER.toAbsolutePath());
+        addGameArgument("assets_index_name",json.assetIndex.id);
+        addGameArgument("auth_uuid","80475336-c769-4305-893c-5be5cf3f043d");
+        addGameArgument("auth_access_token","0");
+        addGameArgument("user_type", "legacy");
+        addGameArgument("version_type", json.type);
+
+
+        //ANTIGUOS ARGUMENTOS;
+        if(json.arguments == null){
+            oldArguments();
+            return;
+        }
+
+        for(ArgumentJson arg : json.arguments.jvm){
+            if(!isValid(arg.rules))
+                continue;
+            arg.getAllValues().forEach(value -> finalArgumentToStart.add(replaceVariables(value, jvmArguments)));
+        }
+        finalArgumentToStart.add(version.mainClass);
+
+        for(ArgumentJson arg : json.arguments.game){
+            if(!isValid(arg.rules))
+                continue;
+            arg.getAllValues().forEach(value -> finalArgumentToStart.add(replaceVariables(value, gameArguments)));
+        }
+
+    }
+
+    private void oldArguments() {
+        finalArgumentToStart.add(String.format("-Djava.library.path=%s", jvmArguments.get("${natives_directory}")));
+        finalArgumentToStart.add(String.format("-Djna.tmpdir=%s", jvmArguments.get("${natives_directory}")));
+        finalArgumentToStart.add(String.format("-Dorg.lwjgl.system.SharedLibraryExtractPath=%s", jvmArguments.get("${natives_directory}")));
+        finalArgumentToStart.add(String.format("-Dio.netty.native.workdir=%s", jvmArguments.get("${natives_directory}")));
+
+        finalArgumentToStart.add("-cp");
+        finalArgumentToStart.add(jvmArguments.get("${classpath}"));
+        finalArgumentToStart.add(version.mainClass);
+        String arg = replaceVariables(version.versionJson.minecraftArguments, gameArguments);
+
+        finalArgumentToStart.addAll(Arrays.asList(arg.split(" ")));
+    }
+
+    private boolean isValid(List<Rule> reglas){
+        if(reglas == null || reglas.isEmpty())
+            return true;
+        boolean allowed = true;
+        for(Rule rule : reglas){
+            OS ruleOs = rule.os;
+            if(ruleOs == null)
+                return false;
+
+           if(!ruleOs.arch.isEmpty()){
+               if(!ruleOs.arch.equalsIgnoreCase(MinecraftLaunch.OS.arch))
+                   allowed = false;
+           }
+
+            if(MinecraftLaunch.OS.name.equalsIgnoreCase(ruleOs.name)){
+                if(!rule.action.equalsIgnoreCase("allow"))
+                   allowed = false;
+            }else allowed = false;
+        }
+        return allowed;
+    }
+    private void addJvmArgument(String key, Object value){
+        jvmArguments.put(argumentKeyFormat(key), value.toString());
+    }
+    private void addGameArgument(String key, Object value){
+        gameArguments.put(argumentKeyFormat(key), value.toString());
+    }
+
+    private String argumentKeyFormat(String key){
+        return String.format("${%s}", key);
+    }
+
+    private String replaceVariables(String input, Map<String, String> variables){
+        for (Map.Entry<String, String> entry : variables.entrySet()){
+            input = input.replace(entry.getKey(), entry.getValue());
+        }
+        return input;
+    }
+
+    private void run(){
+        //Obligatory argument
+        finalArgumentToStart.add(Rutas.JAVA_EXECUTABLE_FILE.toAbsolutePath().toString());
+        generateArguments();
+
+        //Here we going to extract native lib into version folder
+        for(File nativeLib : version.nativesLib)
+            ExtractHelper.extraerJar(nativeLib, nativePath.toFile());
+
+
+
+        if(finalArgumentToStart.isEmpty()){
+            System.err.println("Hay un error al generar los argumentos");
+            System.exit(-1);
+        }
+
+
+        try {
+            Path file = Rutas.GAME_DIR.resolve("arguments.txt");
+            Files.write(file, finalArgumentToStart);
+            System.out.println("Argumentos escritos en: " + file.toAbsolutePath());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        try {
+            ProcessBuilder builder = new ProcessBuilder(finalArgumentToStart);
+            builder.directory(Rutas.GAME_DIR.toFile());
+            builder.inheritIO(); // opcional, para ver salida en consola
+            int exitCode = builder.start().waitFor();
+            System.out.println("El programa terminó con código: " + exitCode);
+            for(File file : nativePath.toFile().listFiles()){
+                file.delete();
+            }
+            nativePath.toFile().delete();
+        }catch (Exception e){
+            e.printStackTrace();
+        }
+    }
+}

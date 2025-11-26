@@ -1,0 +1,30 @@
+package es.pyronixstudio.minecraftrunner;
+
+import com.joel.EasyBodyHandler;
+import com.joel.EasyHttpRequest;
+import com.joel.EasyHttpResponse;
+
+import java.io.File;
+import java.nio.file.Path;
+
+public class DownloadHelper {
+
+    public static File download(String url, Path destination) {
+        System.out.println("Downloading... " + destination.getFileName());
+        try {
+            EasyHttpRequest request = EasyHttpRequest.newBuilder().url(url).build();
+            EasyHttpResponse<File> response = MinecraftLaunch.client.send(request, EasyBodyHandler.ofDownloadFile(destination));
+            try {
+                Thread.sleep(400L);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+            if (response.getStatusCode() == 200)
+                return response.body();
+            return null;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+}

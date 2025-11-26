@@ -1,0 +1,10 @@
+/bin/
+/pruebas/
+/src/jdk-17.0.9/
+.classpath
+.project
+/.settings
+/.gradle/
+/build/
+/run/
+.idea/

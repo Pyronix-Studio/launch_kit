@@ -20,7 +20,7 @@ public class Rutas {
     public static final Path GAME_DIR = WORK_DIR.resolve(argumentos.getOrDefault("gameDir","."));
     public static final Path JAVA_DIR = WORK_DIR.resolve(argumentos.getOrDefault("javaDir", System.getProperty("java.home")));
     public static final Path JAVA_EXECUTABLE_FILE = JAVA_DIR.resolve("bin").resolve(MinecraftLaunch.OS.isWindows() ? "java.exe" : "java");
-    public static final String MAX_RAM = argumentos.getOrDefault("maxRam","1");
+    public static final String MAX_RAM = argumentos.getOrDefault("maxRam","1G");
     public static final String CUSTOM_JVM_ARGS = argumentos.getOrDefault("customJvm","");
     public static final String PLAYER_NAME = argumentos.getOrDefault("playername","RuriNeko2");
 
@@ -28,7 +28,7 @@ public class Rutas {
     public static final Function<Path, Path> LIBRARY_FILE = LIBRARY_DIR::resolve;
 
     public static final Path ASSETS_FOLDER = WORK_DIR.resolve("assets");
-    public static final  Path  LEGACY_RESOURCE_FOLDER = GAME_DIR.resolve("resources");
+    public static final Path  LEGACY_RESOURCE_FOLDER = GAME_DIR.resolve("resources");
     public static final Function<String, Path> ASSET_INDEX_FILE = index -> ASSETS_FOLDER.resolve("indexes").resolve(String.format("%s.json",index));
     public static final Function<String, String> ASSET_PATH_FORMAT = hash -> String.format("%s/%s", hash.substring(0, 2), hash);
     public static final Function<String, Path> ASSET_FILE = hash -> ASSETS_FOLDER.resolve("objects").resolve(ASSET_PATH_FORMAT.apply(hash));

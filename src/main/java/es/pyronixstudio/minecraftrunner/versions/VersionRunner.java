@@ -149,7 +149,11 @@ public class VersionRunner {
         String customArg = Rutas.CUSTOM_JVM_ARGS.replace("\"","");
         List<String> customArgs = List.of(customArg.split(" "));
         if(!customArgs.isEmpty())
-            finalArgumentToStart.addAll(customArgs);
+           customArgs.forEach(arg -> {
+               if(arg.isEmpty() || arg.isBlank())
+                   return;
+               finalArgumentToStart.add(arg);
+           });
     }
 
     private void run(){

@@ -30,19 +30,22 @@ public class VersionRunner {
 
     private final List<String> finalArgumentToStart = new ArrayList<>();
     private final Path nativePath;
+    private final Path classPath;
+
     private VersionRunner(Version version, String userName, String token, UUID uuid) {
         this.version = version;
         this.username = userName;
         this.token = token;
         this.uuid = uuid == null ? Rutas.OFFLINE_UUID.apply(userName) : uuid;
         this.nativePath = Rutas.SPECIFIC_VERSION_FOLDER.apply(version.versionJson.id).resolve("natives");
+        this.classPath = version.libraryResolver.classPathFile();
     }
     private void generateArguments(){
         VersionJson json = version.versionJson;
         addJvmArgument("natives_directory", nativePath.toAbsolutePath());
         addJvmArgument("launcher_name","PyronixLauncher");
         addJvmArgument("launcher_version","21");
-        addJvmArgument("classpath",version.libraryResolver.generateLibrariesClassPath());
+        addJvmArgument("classpath",String.format("@%s",classPath));//version.libraryResolver.generateLibrariesClassPath()
         addJvmArgument("library_directory", Rutas.LIBRARY_DIR.toAbsolutePath());
         if(version.hasParent())
             addJvmArgument("version_name", version.inheritsFrom.versionJson.id);
@@ -64,7 +67,6 @@ public class VersionRunner {
             oldArguments();
             return;
         }
-
         for(ArgumentJson arg : json.arguments.jvm){
             if(!isValid(arg.rules))
                 continue;
@@ -85,6 +87,8 @@ public class VersionRunner {
         //LEGACY ARGUMENT ITS REQUIERED FOR LEGACY VERSION ITS CRASH WHITOUT THIS
         addGameArgument("user_properties","{}");
         addGameArgument("game_assets", Rutas.LEGACY_RESOURCE_FOLDER.toAbsolutePath());
+        //Los @ en el classpath no se permite hasta java 9 asique legacy version no pueden tenerlo
+        addJvmArgument("classpath", version.libraryResolver.generateLibrariesClassPathLegacy());
 
 
         finalArgumentToStart.add(String.format("-Djava.library.path=%s", jvmArguments.get("${natives_directory}")));
@@ -139,9 +143,19 @@ public class VersionRunner {
         return input;
     }
 
+    private void addCustomJvmArgs(){
+        finalArgumentToStart.add(String.format("-Xmx%s",Rutas.MAX_RAM));
+
+        String customArg = Rutas.CUSTOM_JVM_ARGS.replace("\"","");
+        List<String> customArgs = List.of(customArg.split(" "));
+        if(!customArgs.isEmpty())
+            finalArgumentToStart.addAll(customArgs);
+    }
+
     private void run(){
         //Obligatory argument
         finalArgumentToStart.add(Rutas.JAVA_EXECUTABLE_FILE.toAbsolutePath().toString());
+        addCustomJvmArgs();
         generateArguments();
 
         //Here we going to extract native lib into version folder
@@ -165,15 +179,23 @@ public class VersionRunner {
         }
 
         try {
+            File gameDirFile = Rutas.GAME_DIR.toFile();
+            if(!gameDirFile.exists())
+                gameDirFile.mkdirs();
+
             ProcessBuilder builder = new ProcessBuilder(finalArgumentToStart);
-            builder.directory(Rutas.GAME_DIR.toFile());
-            builder.inheritIO(); // opcional, para ver salida en consola
+            builder.directory(gameDirFile);
+            builder.inheritIO();
             int exitCode = builder.start().waitFor();
             System.out.println("El programa terminó con código: " + exitCode);
             for(File file : nativePath.toFile().listFiles()){
                 file.delete();
             }
-            nativePath.toFile().delete();
+
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                classPath.toFile().delete();
+                nativePath.toFile().delete();
+            }));
         }catch (Exception e){
             e.printStackTrace();
         }

@@ -15,11 +15,14 @@ public class Rutas {
 
 
     public static String MINECRAFT_VERSION = argumentos.getOrDefault("mcv","1.21.4");
+    public static boolean NO_CHECK_RESOURCES = Boolean.parseBoolean(argumentos.getOrDefault("noChecking", "false"));
     public static final Path WORK_DIR = Path.of(argumentos.getOrDefault("workDir","."));
     public static final Path GAME_DIR = WORK_DIR.resolve(argumentos.getOrDefault("gameDir","."));
     public static final Path JAVA_DIR = WORK_DIR.resolve(argumentos.getOrDefault("javaDir", System.getProperty("java.home")));
     public static final Path JAVA_EXECUTABLE_FILE = JAVA_DIR.resolve("bin").resolve(MinecraftLaunch.OS.isWindows() ? "java.exe" : "java");
-
+    public static final String MAX_RAM = argumentos.getOrDefault("maxRam","1");
+    public static final String CUSTOM_JVM_ARGS = argumentos.getOrDefault("customJvm","");
+    public static final String PLAYER_NAME = argumentos.getOrDefault("playername","RuriNeko2");
 
     public static final Path LIBRARY_DIR = WORK_DIR.resolve("libraries");
     public static final Function<Path, Path> LIBRARY_FILE = LIBRARY_DIR::resolve;

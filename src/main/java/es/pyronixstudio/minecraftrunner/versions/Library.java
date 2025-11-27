@@ -29,11 +29,11 @@ public class Library {
         if (!library.exists() || !HashUtil.sha1(library).equals(sha1)) {
             library.getParentFile().mkdirs();
             DownloadHelper.download(url, ruta);
-            return ruta.toAbsolutePath();
+            return ruta;
         }
 
         if (library.exists() && HashUtil.sha1(library).equals(sha1)) {
-            return ruta.toAbsolutePath();
+            return ruta;
         }
         return null;
     }

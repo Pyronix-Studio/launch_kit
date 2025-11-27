@@ -91,13 +91,20 @@ public class Version {
     }
 
     private boolean checkAndDownloadResources() {
+        if(Rutas.NO_CHECK_RESOURCES)
+            return true;
         AssetsIndex assetsIndex = versionJson.assetIndex;
         if (assetsIndex == null) return true;
         boolean mapToResources = jsonAssets.mapToResources;
-        for (Asset asset : jsonAssets.assets) {
+        List<Asset> assets = jsonAssets.assets;
+        int countAssets = assets.size();
+        for(int i = 0; i < countAssets; i++){
+            Asset asset = assets.get(i);
             Resource resource = Resource.of(asset);
             resource.check(mapToResources);
+            System.out.println(String.format("Checking Or Downloading Asset %s / %s", i+1, countAssets));
         }
+
         return true;
     }
 

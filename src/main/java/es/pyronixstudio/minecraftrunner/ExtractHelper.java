@@ -19,7 +19,8 @@ public class ExtractHelper {
                     // Tomamos solo el nombre del archivo, descartando carpetas
                     String fileName = new File(entry.getName()).getName();
                     File outFile = new File(outputDir, fileName);
-
+                    if(outFile.exists())
+                        continue;
                     try (FileOutputStream fos = new FileOutputStream(outFile)) {
                         byte[] buffer = new byte[4096];
                         int len;

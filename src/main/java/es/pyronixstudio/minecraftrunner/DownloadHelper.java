@@ -19,7 +19,7 @@ public class DownloadHelper {
             EasyHttpRequest request = EasyHttpRequest.newBuilder().url(url).build();
             EasyHttpResponse<File> response = MinecraftLaunch.client.send(request, EasyBodyHandler.ofDownloadFile(destination));
             try {
-                Thread.sleep(400L);
+                Thread.sleep(100L);
             } catch (InterruptedException e) {
                 throw new RuntimeException(e);
             }

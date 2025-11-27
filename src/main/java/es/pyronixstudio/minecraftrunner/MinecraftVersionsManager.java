@@ -64,7 +64,7 @@ public class MinecraftVersionsManager {
         checkCompability(elegida);
         Version version = Version.of(elegida);
         if(version.checkAssetsAndLibsIntegrity()){
-            VersionRunner.run(version, "RuriNeko2", null, null);
+            VersionRunner.run(version, Rutas.PLAYER_NAME, null, null);
         }
     }
 

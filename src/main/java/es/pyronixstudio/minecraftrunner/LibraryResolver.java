@@ -6,6 +6,8 @@ import es.pyronixstudio.minecraftrunner.versions.jsonhelpers.LibraryJson;
 import es.pyronixstudio.minecraftrunner.versions.jsonhelpers.VersionJson;
 
 import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.*;
 
@@ -19,9 +21,19 @@ public class LibraryResolver {
         this.clientInvokerJar = clientInvokerJar;
     }
 
+    //En versiones modernas lo pasamos a un fichero para evitar problemas de caracteres largos en windows.
+    public Path classPathFile(){
+        File file = clientInvokerJar.getParent().resolve(String.format("argument-%s.txt",UUID.randomUUID())).toFile();
+        // Escribir el archivo
+        try (FileWriter fw = new FileWriter(file)) {
+            fw.write(generateLibrariesClassPathLegacy());
+        } catch (IOException e) {
+           e.printStackTrace();
+        }
+        return file.toPath().toAbsolutePath();
+    }
 
-
-    public String generateLibrariesClassPath() {
+    public String generateLibrariesClassPathLegacy() {
         System.out.println("Generating ClassPath...");
         String separador = File.pathSeparator;
         StringBuilder buffer = new StringBuilder();

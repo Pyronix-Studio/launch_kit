@@ -1,4 +1,4 @@
-package es.pyronixstudio.minecraftrunner.versions.jsonhelpers;
+package es.pyronixstudio.gamerunner.versions.jsonhelpers;
 
 public class AssetsIndex {
    public String id;

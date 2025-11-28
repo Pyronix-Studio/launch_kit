@@ -1,6 +1,6 @@
-package es.pyronixstudio.minecraftrunner.versions.jsonhelpers;
+package es.pyronixstudio.gamerunner.versions.jsonhelpers;
 
-import es.pyronixstudio.minecraftrunner.OS;
+import es.pyronixstudio.gamerunner.OS;
 
 import java.util.Map;
 

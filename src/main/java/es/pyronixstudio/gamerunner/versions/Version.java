@@ -1,10 +1,10 @@
-package es.pyronixstudio.minecraftrunner.versions;
+package es.pyronixstudio.gamerunner.versions;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import es.pyronixstudio.minecraftrunner.*;
-import es.pyronixstudio.minecraftrunner.LibraryResolver;
-import es.pyronixstudio.minecraftrunner.versions.jsonhelpers.*;
+import es.pyronixstudio.gamerunner.*;
+import es.pyronixstudio.gamerunner.LibraryResolver;
+import es.pyronixstudio.gamerunner.versions.jsonhelpers.*;
 
 import java.io.File;
 import java.io.FileReader;

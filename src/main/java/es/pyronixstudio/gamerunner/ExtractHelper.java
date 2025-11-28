@@ -1,4 +1,4 @@
-package es.pyronixstudio.minecraftrunner;
+package es.pyronixstudio.gamerunner;
 
 import java.io.*;
 import java.util.zip.ZipEntry;

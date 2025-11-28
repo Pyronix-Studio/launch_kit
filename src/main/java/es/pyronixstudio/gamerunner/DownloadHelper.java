@@ -1,4 +1,4 @@
-package es.pyronixstudio.minecraftrunner;
+package es.pyronixstudio.gamerunner;
 
 import com.joel.EasyBodyHandler;
 import com.joel.EasyHttpRequest;

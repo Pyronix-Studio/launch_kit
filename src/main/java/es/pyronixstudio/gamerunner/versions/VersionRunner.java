@@ -1,12 +1,12 @@
-package es.pyronixstudio.minecraftrunner.versions;
+package es.pyronixstudio.gamerunner.versions;
 
-import es.pyronixstudio.minecraftrunner.ExtractHelper;
-import es.pyronixstudio.minecraftrunner.MinecraftLaunch;
-import es.pyronixstudio.minecraftrunner.OS;
-import es.pyronixstudio.minecraftrunner.Rutas;
-import es.pyronixstudio.minecraftrunner.versions.jsonhelpers.ArgumentJson;
-import es.pyronixstudio.minecraftrunner.versions.jsonhelpers.Rule;
-import es.pyronixstudio.minecraftrunner.versions.jsonhelpers.VersionJson;
+import es.pyronixstudio.gamerunner.ExtractHelper;
+import es.pyronixstudio.gamerunner.MinecraftLaunch;
+import es.pyronixstudio.gamerunner.OS;
+import es.pyronixstudio.gamerunner.Rutas;
+import es.pyronixstudio.gamerunner.versions.jsonhelpers.ArgumentJson;
+import es.pyronixstudio.gamerunner.versions.jsonhelpers.Rule;
+import es.pyronixstudio.gamerunner.versions.jsonhelpers.VersionJson;
 
 import java.io.File;
 import java.nio.file.Files;

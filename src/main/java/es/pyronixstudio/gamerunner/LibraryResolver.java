@@ -1,9 +1,9 @@
-package es.pyronixstudio.minecraftrunner;
+package es.pyronixstudio.gamerunner;
 
-import es.pyronixstudio.minecraftrunner.versions.Library;
-import es.pyronixstudio.minecraftrunner.versions.Version;
-import es.pyronixstudio.minecraftrunner.versions.jsonhelpers.LibraryJson;
-import es.pyronixstudio.minecraftrunner.versions.jsonhelpers.VersionJson;
+import es.pyronixstudio.gamerunner.versions.Library;
+import es.pyronixstudio.gamerunner.versions.Version;
+import es.pyronixstudio.gamerunner.versions.jsonhelpers.LibraryJson;
+import es.pyronixstudio.gamerunner.versions.jsonhelpers.VersionJson;
 
 import java.io.File;
 import java.io.FileWriter;

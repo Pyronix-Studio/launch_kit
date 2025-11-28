@@ -1,4 +1,4 @@
-package es.pyronixstudio.minecraftrunner;
+package es.pyronixstudio.gamerunner;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -6,14 +6,13 @@ import com.google.gson.JsonParser;
 import com.joel.EasyBodyHandler;
 import com.joel.EasyHttpRequest;
 import com.joel.EasyHttpResponse;
-import es.pyronixstudio.minecraftrunner.versions.Version;
-import es.pyronixstudio.minecraftrunner.versions.VersionInfo;
-import es.pyronixstudio.minecraftrunner.versions.VersionRunner;
+import es.pyronixstudio.gamerunner.versions.Version;
+import es.pyronixstudio.gamerunner.versions.VersionInfo;
+import es.pyronixstudio.gamerunner.versions.VersionRunner;
 
 import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
 
 public class MinecraftVersionsManager {
 

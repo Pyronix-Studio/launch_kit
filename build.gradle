@@ -1,5 +1,4 @@
 plugins {
-    // Apply the application plugin to add support for building a CLI application in Java.
 	id 'java'
 	id 'eclipse'
     id 'idea'
@@ -18,6 +17,9 @@ dependencies {
     compileOnly fileTree(dir: 'libs', include: ['*.jar'])
     implementation fileTree(dir: 'depend', include: ['*.jar'])
     implementation("com.google.code.gson:gson:2.13.2")
+    implementation('com.microsoft.azure:msal4j:1.23.1')
+    implementation 'org.slf4j:slf4j-simple:2.0.9' // para logging básico
+
 }
 
 // Apply a specific Java toolchain to ease working on different environments.

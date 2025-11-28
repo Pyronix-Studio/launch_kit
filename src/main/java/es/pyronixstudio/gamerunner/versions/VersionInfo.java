@@ -1,4 +1,4 @@
-package es.pyronixstudio.minecraftrunner.versions;
+package es.pyronixstudio.gamerunner.versions;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;

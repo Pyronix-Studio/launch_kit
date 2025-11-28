@@ -1,6 +1,7 @@
-package es.pyronixstudio.minecraftrunner;
+package es.pyronixstudio.gamerunner;
 
 import com.joel.EasyHttpClient;
+import es.pyronixstudio.gamerunner.microsoft.AuthManager;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -29,6 +30,7 @@ public class MinecraftLaunch {
 
     private void init(){
       new MinecraftVersionsManager().init();
+       // new AuthManager().startAuth();
 
     }
 

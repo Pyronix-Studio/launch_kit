@@ -1,17 +1,23 @@
-package es.pyronixstudio.minecraftrunner;
+package es.pyronixstudio.gamerunner;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 
 public class Rutas {
     private static final Map<String,String> argumentos = MinecraftLaunch.argumentos;
 
+    public static final String CLIENT_ID = "dde22f3c-43ae-4c60-9921-8b5abd41f104";
+    public static final Set<String> SCOPES = Set.of("offline_access XboxLive.signin");
+    public static final String REDIRECT_URL = "http://localhost:3000";
+
+
+
     public static final String VERSION_MANIFEST_URL = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
     private static final String RESOURCES_URL_BASE = "https://resources.download.minecraft.net/";
-
 
 
     public static String MINECRAFT_VERSION = argumentos.getOrDefault("mcv","1.21.4");

@@ -1,9 +1,9 @@
-package es.pyronixstudio.minecraftrunner.versions;
+package es.pyronixstudio.gamerunner.versions;
 
-import es.pyronixstudio.minecraftrunner.DownloadHelper;
-import es.pyronixstudio.minecraftrunner.HashUtil;
-import es.pyronixstudio.minecraftrunner.Rutas;
-import es.pyronixstudio.minecraftrunner.versions.jsonhelpers.Asset;
+import es.pyronixstudio.gamerunner.DownloadHelper;
+import es.pyronixstudio.gamerunner.HashUtil;
+import es.pyronixstudio.gamerunner.Rutas;
+import es.pyronixstudio.gamerunner.versions.jsonhelpers.Asset;
 
 import java.io.File;
 import java.nio.file.Path;

@@ -26,16 +26,13 @@ public class Library {
         Path ruta = Rutas.LIBRARY_FILE.apply(path);
         File library = ruta.toFile();
 
-        if (!library.exists() || !HashUtil.sha1(library).equals(sha1)) {
+        if (!library.exists() || (sha1 != null && !HashUtil.sha1(library).equals(sha1))) {
             library.getParentFile().mkdirs();
             DownloadHelper.download(url, ruta);
-            return ruta;
         }
 
-        if (library.exists() && HashUtil.sha1(library).equals(sha1)) {
-            return ruta;
-        }
-        return null;
+
+        return ruta;
     }
 
 
@@ -50,7 +47,7 @@ public class Library {
             download = json.downloads.classifiers.get(classifierKey);
         }
 
-        if (download == null && json.downloads.artifact != null) {
+        if (download == null && json.downloads != null && json.downloads.artifact != null) {
             download = json.downloads.artifact;
         }
 

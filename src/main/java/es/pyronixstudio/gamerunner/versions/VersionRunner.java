@@ -27,25 +27,26 @@ public class VersionRunner {
     private final String username;
     private final String token;
     private final UUID uuid;
-
+    private final boolean legacyVersion;
     private final List<String> finalArgumentToStart = new ArrayList<>();
     private final Path nativePath;
-    private final Path classPath;
-
+    private final UUID runtimeUUID = UUID.randomUUID();
     private VersionRunner(Version version, String userName, String token, UUID uuid) {
         this.version = version;
         this.username = userName;
         this.token = token;
         this.uuid = uuid == null ? Rutas.OFFLINE_UUID.apply(userName) : uuid;
-        this.nativePath = Rutas.SPECIFIC_VERSION_FOLDER.apply(version.versionJson.id).resolve("natives");
-        this.classPath = version.libraryResolver.classPathFile();
+        this.nativePath = Rutas.SPECIFIC_VERSION_FOLDER.apply(version.versionJson.id).resolve(String.format("natives-%s",runtimeUUID));
+
+        this.legacyVersion = version.versionJson.arguments == null;
     }
     private void generateArguments(){
         VersionJson json = version.versionJson;
         addJvmArgument("natives_directory", nativePath.toAbsolutePath());
         addJvmArgument("launcher_name","PyronixLauncher");
         addJvmArgument("launcher_version","21");
-        addJvmArgument("classpath",String.format("@%s",classPath));//version.libraryResolver.generateLibrariesClassPath()
+        if(!legacyVersion)
+            addJvmArgument("classpath",String.format("@%s",version.libraryResolver.classPathFile(runtimeUUID)));//version.libraryResolver.generateLibrariesClassPath()
         addJvmArgument("library_directory", Rutas.LIBRARY_DIR.toAbsolutePath());
         if(version.hasParent())
             addJvmArgument("version_name", version.inheritsFrom.versionJson.id);
@@ -58,12 +59,12 @@ public class VersionRunner {
         addGameArgument("assets_index_name",json.assetIndex.id);
         addGameArgument("auth_uuid", uuid);
         addGameArgument("auth_access_token","0");
-        addGameArgument("user_type", "legacy");
+        addGameArgument("user_type", "offline");
         addGameArgument("version_type", json.type);
 
 
         //ANTIGUOS ARGUMENTOS;
-        if(json.arguments == null){
+        if(legacyVersion){
             oldArguments();
             return;
         }
@@ -197,7 +198,11 @@ public class VersionRunner {
             }
 
             Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-                classPath.toFile().delete();
+                if(!legacyVersion){
+                    Path rutaClassPathFile = Path.of(jvmArguments.get("${classpath}").replace("@",""));
+                    rutaClassPathFile.toFile().delete();
+                }
+
                 nativePath.toFile().delete();
             }));
         }catch (Exception e){

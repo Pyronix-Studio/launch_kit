@@ -60,17 +60,10 @@ public class MinecraftVersionsManager {
 
     private void procesar(){
         VersionInfo elegida = versiones.get(Rutas.MINECRAFT_VERSION);
-        checkCompability(elegida);
+       // checkCompability(elegida);
         Version version = Version.of(elegida);
         if(version.checkAssetsAndLibsIntegrity()){
             VersionRunner.run(version, Rutas.PLAYER_NAME, null, null);
-        }
-    }
-
-    private void checkCompability(VersionInfo version){
-        if(version.id.contains("fabric")){
-            System.err.println("Este lanzador aun no soporta fabric ya soporta Vanilla,Forge,Neoforge");
-            System.exit(-1);
         }
     }
 

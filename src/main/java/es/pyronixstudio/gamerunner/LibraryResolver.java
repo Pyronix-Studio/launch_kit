@@ -12,18 +12,19 @@ import java.nio.file.Path;
 import java.util.*;
 
 public class LibraryResolver {
-
+    private Version versionInvoker;
     private Path clientInvokerJar;
     private final List<Path> librariesPaths = new ArrayList<>();
     public final Set<File> nativesLib = new HashSet<>();
 
-    public LibraryResolver(Path clientInvokerJar){
-        this.clientInvokerJar = clientInvokerJar;
+    public LibraryResolver(Version versionInvoker){
+        this.versionInvoker = versionInvoker;
+        this.clientInvokerJar = versionInvoker.clientJar;
     }
 
     //En versiones modernas lo pasamos a un fichero para evitar problemas de caracteres largos en windows.
-    public Path classPathFile(){
-        File file = clientInvokerJar.getParent().resolve(String.format("argument-%s.txt",UUID.randomUUID())).toFile();
+    public Path classPathFile(UUID runtimeUUID){
+        File file = clientInvokerJar.getParent().resolve(String.format("argument-%s.txt",runtimeUUID)).toFile();
         // Escribir el archivo
         try (FileWriter fw = new FileWriter(file)) {
             fw.write(generateLibrariesClassPathLegacy());
@@ -37,7 +38,14 @@ public class LibraryResolver {
         System.out.println("Generating ClassPath...");
         String separador = File.pathSeparator;
         StringBuilder buffer = new StringBuilder();
-        buffer.append(clientInvokerJar.toAbsolutePath());
+        File clientJar = clientInvokerJar.toFile();
+        //Some Loaders like fabric crash becasuse his client is in other path.
+        if(!clientJar.exists() && versionInvoker.hasParent()){
+            clientJar = versionInvoker.inheritsFrom.clientJar.toFile();
+            System.out.println("No Client Jar detected! Using Parent Client Jar.");
+        }
+
+        buffer.append(clientJar.toPath().toAbsolutePath());
         buffer.append(separador);
         List<Path> filteredLibs = getFilteredLibrariesPaths();
         for (int i = 0; i < filteredLibs.size(); i++) {
@@ -131,6 +139,7 @@ public class LibraryResolver {
         VersionJson versionJson = version.versionJson;
         if (versionJson.libraries == null) return true;
         for (LibraryJson libJson : versionJson.libraries) {
+            libJson.adaptMavenToArtifact(); // convierte Maven en downloads.artifact
             Library library = Library.of(libJson);
             if (library == null)
                 continue;

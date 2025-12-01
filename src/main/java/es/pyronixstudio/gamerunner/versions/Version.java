@@ -24,7 +24,7 @@ public class Version {
     private final VersionInfo versionInfo;
     public final Version inheritsFrom;
     public final VersionJson versionJson;
-    private final Path clientJar;
+    public final Path clientJar;
     public final String mainClass;
     public AssetsJsonIndex jsonAssets;
     public LibraryResolver libraryResolver;
@@ -43,7 +43,7 @@ public class Version {
         this.versionJson = loadJsonVersion(getJsonFile());
         this.clientJar = Rutas.VERSION_CLIENT_JAR.apply(versionInfo.id);
         this.mainClass = versionJson.mainClass;
-        this.libraryResolver = new LibraryResolver(clientJar);
+        this.libraryResolver = new LibraryResolver(this);
         this.inheritsFrom = manageParent();
         this.jsonAssets = !hasParent() ? loadJsonAssets(getAssetsJson()) : null;
     }

@@ -116,6 +116,7 @@ public class Version {
         Path assetsJsonPath = Rutas.ASSET_INDEX_FILE.apply(assetsIndex.id);
         File assetsJsonFile = assetsJsonPath.toFile();
         if (!assetsJsonFile.exists()) {
+            assetsJsonFile.getParentFile().mkdirs();
             File downloaded = DownloadHelper.download(assetsIndex.url, assetsJsonPath);
             String sha1 = HashUtil.sha1(downloaded);
             if (sha1.equalsIgnoreCase(assetsIndex.sha1))

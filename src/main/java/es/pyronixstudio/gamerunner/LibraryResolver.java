@@ -40,9 +40,11 @@ public class LibraryResolver {
         StringBuilder buffer = new StringBuilder();
         File clientJar = clientInvokerJar.toFile();
         //Some Loaders like fabric crash becasuse his client is in other path.
-        if(!clientJar.exists() && versionInvoker.hasParent()){
+
+        boolean clientJarExist = clientJar.exists();
+        if((!clientJarExist || clientJar.length() == 0) && versionInvoker.hasParent()){
             clientJar = versionInvoker.inheritsFrom.clientJar.toFile();
-            System.out.println("No Client Jar detected! Using Parent Client Jar.");
+            System.out.println(clientJarExist ? "Client Jar detected but has 0 bytes so Ignoring it Using Parent Client Jar!" : "No Client Jar detected! Using Parent Client Jar.");
         }
 
         buffer.append(clientJar.toPath().toAbsolutePath());

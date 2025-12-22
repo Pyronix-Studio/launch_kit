@@ -83,12 +83,9 @@ public class LibraryResolver {
 
             // Clave única: base + sufijo
             String key = baseName + suffixPart;
-
             if (uniqueLibs.containsKey(key)) {
                 String existing = uniqueLibs.get(key).getFileName().toString();
-
                 String existingVersionPart = getVersionPart(existing, baseName);
-
                 if (compareVersion(versionPart, existingVersionPart) > 0) {
                     uniqueLibs.put(key, libPath);
                 }
@@ -111,6 +108,7 @@ public class LibraryResolver {
         if (existingDashIndex != -1) {
             existingVersionPart = existingVersionAndSuffix.substring(0, existingDashIndex);
         }
+
         return existingVersionPart;
     }
 
@@ -126,7 +124,7 @@ public class LibraryResolver {
             for (int i = 0; i < len; i++) {
                 int pA = i < partsA.length ? Integer.parseInt(partsA[i]) : 0;
                 int pB = i < partsB.length ? Integer.parseInt(partsB[i]) : 0;
-                if (pA != pB) return pA - pB;
+                if (pA != pB) return Math.abs(pA) - Math.abs(pB);
             }
         }catch (Exception e){
             System.err.println("Se produjo un error al comparar versiones ignorando, si lanza lanza...");

@@ -1,6 +1,7 @@
 package es.pyronixstudio.gamerunner.versions.jsonhelpers;
 
 import com.google.gson.annotations.SerializedName;
+import es.pyronixstudio.gamerunner.Rutas;
 
 import java.util.Map;
 
@@ -21,7 +22,10 @@ public class LibraryJson {
      * This functions is requiered because some loaders dont use vanilla json system and use maven based url libs.
      */
     public void adaptMavenToArtifact() {
-        if ((downloads == null || downloads.artifact == null) && mavenGroup != null && mavenUrl != null) {
+
+        if(mavenUrl == null)
+            mavenUrl = Rutas.LIBRARY_URL_MOJANG;
+        if ((downloads == null || downloads.artifact == null) && mavenGroup != null) {
             String[] parts = mavenGroup.split(":");
             if (parts.length != 3) return;
             String group = parts[0];

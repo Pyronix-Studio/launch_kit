@@ -18,7 +18,7 @@ public class Rutas {
 
     public static final String VERSION_MANIFEST_URL = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
     private static final String RESOURCES_URL_BASE = "https://resources.download.minecraft.net/";
-
+    public static final String LIBRARY_URL_MOJANG = "https://libraries.minecraft.net/";
 
     public static String MINECRAFT_VERSION = argumentos.getOrDefault("mcv","1.21.4");
     public static boolean NO_CHECK_RESOURCES = Boolean.parseBoolean(argumentos.getOrDefault("noChecking", "false"));

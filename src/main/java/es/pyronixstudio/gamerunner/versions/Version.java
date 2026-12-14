@@ -7,19 +7,20 @@ import es.pyronixstudio.gamerunner.HashUtil;
 import es.pyronixstudio.gamerunner.LibraryResolver;
 import es.pyronixstudio.gamerunner.MinecraftVersionsManager;
 import es.pyronixstudio.gamerunner.Rutas;
+import es.pyronixstudio.gamerunner.versions.assets.AssetsIndexReader;
+import es.pyronixstudio.gamerunner.versions.assets.Resource;
 import es.pyronixstudio.gamerunner.versions.jsonhelpers.ArgumentJson;
 import es.pyronixstudio.gamerunner.versions.jsonhelpers.ArgumentJsonAdapter;
-import es.pyronixstudio.gamerunner.versions.jsonhelpers.ArgumentsJson;
 import es.pyronixstudio.gamerunner.versions.jsonhelpers.AssetsIndex;
-import es.pyronixstudio.gamerunner.versions.jsonhelpers.AssetsJsonIndex;
 import es.pyronixstudio.gamerunner.versions.jsonhelpers.Asset;
+import es.pyronixstudio.gamerunner.versions.jsonhelpers.AssetsJsonIndex;
 import es.pyronixstudio.gamerunner.versions.jsonhelpers.DownloadInfo;
 import es.pyronixstudio.gamerunner.versions.jsonhelpers.VersionJson;
+import es.pyronixstudio.gamerunner.versions.manifest.VersionManifestReader;
 
 import java.io.File;
 import java.io.FileReader;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -74,12 +75,7 @@ public class Version {
     }
 
     private void inheritFromParent(Version parent) {
-        versionJson.assetIndex = parent.versionJson.assetIndex;
-        ArgumentsJson childArguments = versionJson.arguments;
-        if (childArguments != null) {
-            childArguments.jvm.addAll(parent.versionJson.arguments.jvm);
-            childArguments.game.addAll(parent.versionJson.arguments.game);
-        }
+        new VersionManifestReader().inherit(versionJson, parent.versionJson);
     }
 
     public boolean checkAssetsAndLibsIntegrity() {
@@ -168,18 +164,7 @@ public class Version {
         try (FileReader reader = new FileReader(file)) {
             Gson gson = new GsonBuilder().create();
             Map<String, Object> root = gson.fromJson(reader, Map.class);
-            Map<String, Map<String, Object>> objects = (Map<String, Map<String, Object>>) root.get("objects");
-            AssetsJsonIndex index = new AssetsJsonIndex();
-            index.assets = new ArrayList<>();
-            Object mapToResources = root.get("map_to_resources");
-            index.mapToResources = mapToResources instanceof Boolean && (Boolean) mapToResources;
-            for (Map.Entry<String, Map<String, Object>> entry : objects.entrySet()) {
-                Asset asset = new Asset();
-                asset.partialUrl = entry.getKey();
-                asset.hash = (String) entry.getValue().get("hash");
-                index.assets.add(asset);
-            }
-            return index;
+            return new AssetsIndexReader().read(root);
         } catch (Exception e) {
             e.printStackTrace();
             return null;

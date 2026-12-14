@@ -2,17 +2,16 @@ package es.pyronixstudio.gamerunner.versions;
 
 import es.pyronixstudio.gamerunner.ExtractHelper;
 import es.pyronixstudio.gamerunner.Rutas;
-import es.pyronixstudio.gamerunner.versions.jsonhelpers.ArgumentJson;
-import es.pyronixstudio.gamerunner.versions.jsonhelpers.VersionJson;
+import es.pyronixstudio.gamerunner.versions.launch.CommonLaunchFormatResolver;
+import es.pyronixstudio.gamerunner.versions.launch.LaunchContext;
+import es.pyronixstudio.gamerunner.versions.launch.LaunchFormatResolver;
+import es.pyronixstudio.gamerunner.versions.launch.LegacyLaunchFormatResolver;
+import es.pyronixstudio.gamerunner.versions.launch.ModernLaunchFormatResolver;
 
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 public class VersionRunner {
@@ -21,34 +20,31 @@ public class VersionRunner {
         new VersionRunner(version, userName, token, uuid).run();
     }
 
-    private final Version version;
-    private final Map<String, String> gameArguments = new HashMap<>();
-    private final Map<String, String> jvmArguments = new HashMap<>();
-    private final String username;
-    private final String token;
-    private final UUID uuid;
-    private final boolean legacyVersion;
-    private final List<String> finalArgumentToStart = new ArrayList<>();
-    private final Path nativePath;
-    private final UUID runtimeUUID = UUID.randomUUID();
+    private final LaunchContext context;
+    private final CommonLaunchFormatResolver commonResolver = new CommonLaunchFormatResolver();
+    private final List<LaunchFormatResolver> formatResolvers = List.of(
+            new ModernLaunchFormatResolver(),
+            new LegacyLaunchFormatResolver()
+    );
 
     private VersionRunner(Version version, String userName, String token, UUID uuid) {
-        this.version = version;
-        this.username = userName;
-        this.token = token;
-        this.uuid = uuid == null ? Rutas.OFFLINE_UUID.apply(userName) : uuid;
-        this.nativePath = Rutas.SPECIFIC_VERSION_FOLDER.apply(version.versionJson.id).resolve(String.format("natives-%s", runtimeUUID));
-        this.legacyVersion = version.versionJson.arguments == null;
+        this.context = new LaunchContext(version, userName, token, uuid);
     }
 
     private void run() {
-        finalArgumentToStart.add(Rutas.JAVA_EXECUTABLE_FILE.toAbsolutePath().toString());
+        context.command.add(Rutas.JAVA_EXECUTABLE_FILE.toAbsolutePath().toString());
         addCustomJvmArgs();
-        generateArguments();
+        commonResolver.resolve(context);
+        for (LaunchFormatResolver resolver : formatResolvers) {
+            if (resolver.supports(context)) {
+                resolver.resolve(context);
+                break;
+            }
+        }
         ensureMemoryArg();
         extractNatives();
 
-        if (finalArgumentToStart.isEmpty()) {
+        if (context.command.isEmpty()) {
             System.err.println("Hay un error al generar los argumentos");
             System.exit(-1);
         }
@@ -57,114 +53,9 @@ public class VersionRunner {
         launchProcess();
     }
 
-    private void generateArguments() {
-        VersionJson json = version.versionJson;
-        prepareCommonArguments(json);
-        if (legacyVersion) {
-            appendLegacyArguments();
-            return;
-        }
-        appendModernArguments(json);
-    }
-
-    private void prepareCommonArguments(VersionJson json) {
-        addJvmArgument("natives_directory", nativePath.toAbsolutePath());
-        addJvmArgument("launcher_name", "PyronixLauncher");
-        addJvmArgument("launcher_version", "21");
-        if (!legacyVersion) {
-            addJvmArgument("classpath", String.format("@%s", version.libraryResolver.classPathFile(runtimeUUID)));
-        }
-        addJvmArgument("library_directory", Rutas.LIBRARY_DIR.toAbsolutePath());
-        if (version.hasParent()) {
-            addJvmArgument("version_name", version.inheritsFrom.versionJson.id);
-        }
-        addJvmArgument("classpath_separator", File.pathSeparator);
-
-        addGameArgument("auth_player_name", username);
-        addGameArgument("version_name", json.id);
-        addGameArgument("game_directory", Rutas.GAME_DIR.toAbsolutePath());
-        addGameArgument("assets_root", Rutas.ASSETS_FOLDER.toAbsolutePath());
-        addGameArgument("assets_index_name", json.assetIndex.id);
-        addGameArgument("auth_uuid", uuid);
-        addGameArgument("auth_access_token", token == null ? "0" : token);
-        addGameArgument("auth_session", token == null ? "0" : token);
-        addGameArgument("clientid", Rutas.CLIENT_ID);
-        addGameArgument("auth_xuid", "0");
-        addGameArgument("user_type", token == null ? "offline" : "msa");
-        addGameArgument("version_type", json.type);
-    }
-
-    private void appendModernArguments(VersionJson json) {
-        for (ArgumentJson arg : json.arguments.jvm) {
-            if (!RuleMatcher.isAllowed(arg.rules)) {
-                continue;
-            }
-            arg.getAllValues().forEach(value -> finalArgumentToStart.add(replaceVariables(value, jvmArguments)));
-        }
-        boolean userSetMemory = Rutas.MAX_RAM != null && !Rutas.MAX_RAM.isBlank();
-        if (json.arguments.defaultUserJvm != null) {
-            for (ArgumentJson arg : json.arguments.defaultUserJvm) {
-                if (!RuleMatcher.isAllowed(arg.rules)) {
-                    continue;
-                }
-                arg.getAllValues().forEach(value -> {
-                    String resolved = replaceVariables(value, jvmArguments);
-                    if ((resolved.startsWith("-Xms") || resolved.startsWith("-Xmx")) && userSetMemory) {
-                        return;
-                    }
-                    finalArgumentToStart.add(resolved);
-                });
-            }
-        }
-        finalArgumentToStart.add(version.mainClass);
-        for (ArgumentJson arg : json.arguments.game) {
-            if (!RuleMatcher.isAllowed(arg.rules)) {
-                continue;
-            }
-            arg.getAllValues().forEach(value -> finalArgumentToStart.add(replaceVariables(value, gameArguments)));
-        }
-    }
-
-    private void appendLegacyArguments() {
-        addGameArgument("user_properties", "{}");
-        addGameArgument("game_assets", Rutas.LEGACY_RESOURCE_FOLDER.toAbsolutePath());
-        addJvmArgument("classpath", version.libraryResolver.generateLibrariesClassPathLegacy());
-
-        finalArgumentToStart.add(String.format("-Djava.library.path=%s", jvmArguments.get("${natives_directory}")));
-        finalArgumentToStart.add(String.format("-Djna.tmpdir=%s", jvmArguments.get("${natives_directory}")));
-        finalArgumentToStart.add(String.format("-Dorg.lwjgl.system.SharedLibraryExtractPath=%s", jvmArguments.get("${natives_directory}")));
-        finalArgumentToStart.add(String.format("-Dio.netty.native.workdir=%s", jvmArguments.get("${natives_directory}")));
-        finalArgumentToStart.add("-cp");
-        finalArgumentToStart.add(jvmArguments.get("${classpath}"));
-        finalArgumentToStart.add(version.mainClass);
-
-        String arg = replaceVariables(version.versionJson.minecraftArguments, gameArguments);
-        finalArgumentToStart.addAll(Arrays.asList(arg.split(" ")));
-    }
-
-
-    private void addJvmArgument(String key, Object value) {
-        jvmArguments.put(argumentKeyFormat(key), value.toString());
-    }
-
-    private void addGameArgument(String key, Object value) {
-        gameArguments.put(argumentKeyFormat(key), value.toString());
-    }
-
-    private String argumentKeyFormat(String key) {
-        return String.format("${%s}", key);
-    }
-
-    private String replaceVariables(String input, Map<String, String> variables) {
-        for (Map.Entry<String, String> entry : variables.entrySet()) {
-            input = input.replace(entry.getKey(), entry.getValue());
-        }
-        return input;
-    }
-
     private void addCustomJvmArgs() {
         if (Rutas.MAX_RAM != null && !Rutas.MAX_RAM.isBlank()) {
-            finalArgumentToStart.add(String.format("-Xmx%s", Rutas.MAX_RAM));
+            context.command.add(String.format("-Xmx%s", Rutas.MAX_RAM));
         }
         String customArg = Rutas.CUSTOM_JVM_ARGS.replace("\"", "");
         List<String> customArgs = List.of(customArg.split(" "));
@@ -173,30 +64,30 @@ public class VersionRunner {
                 if (arg.isEmpty() || arg.isBlank()) {
                     return;
                 }
-                finalArgumentToStart.add(arg);
+                context.command.add(arg);
             });
         }
     }
 
     private void ensureMemoryArg() {
-        for (String arg : finalArgumentToStart) {
+        for (String arg : context.command) {
             if (arg.startsWith("-Xmx")) {
                 return;
             }
         }
-        finalArgumentToStart.add(1, "-Xmx2G");
+        context.command.add(1, "-Xmx2G");
     }
 
     private void extractNatives() {
-        for (File nativeLib : version.libraryResolver.nativesLib) {
-            ExtractHelper.extraerJar(nativeLib, nativePath.toFile());
+        for (File nativeLib : context.version.libraryResolver.nativesLib) {
+            ExtractHelper.extraerJar(nativeLib, context.nativePath.toFile());
         }
     }
 
     private void writeArgumentsFile() {
         try {
             Path file = Rutas.GAME_DIR.resolve("arguments.txt");
-            Files.write(file, finalArgumentToStart);
+            Files.write(file, context.command);
             System.out.println("Argumentos escritos en: " + file.toAbsolutePath());
         } catch (Exception e) {
             e.printStackTrace();
@@ -209,7 +100,7 @@ public class VersionRunner {
             if (!gameDirFile.exists()) {
                 gameDirFile.mkdirs();
             }
-            ProcessBuilder builder = new ProcessBuilder(finalArgumentToStart);
+            ProcessBuilder builder = new ProcessBuilder(context.command);
             builder.directory(gameDirFile);
             builder.inheritIO();
             int exitCode = builder.start().waitFor();
@@ -222,7 +113,7 @@ public class VersionRunner {
     }
 
     private void cleanupNativesDirectory() {
-        File[] files = nativePath.toFile().listFiles();
+        File[] files = context.nativePath.toFile().listFiles();
         if (files == null) {
             return;
         }
@@ -233,11 +124,12 @@ public class VersionRunner {
 
     private void registerShutdownCleanup() {
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-            if (!legacyVersion) {
-                Path rutaClassPathFile = Path.of(jvmArguments.get("${classpath}").replace("@", ""));
+            String classpath = context.jvmArguments.get("${classpath}");
+            if (classpath != null && classpath.startsWith("@")) {
+                Path rutaClassPathFile = Path.of(classpath.substring(1));
                 rutaClassPathFile.toFile().delete();
             }
-            nativePath.toFile().delete();
+            context.nativePath.toFile().delete();
         }));
     }
 }

@@ -69,8 +69,6 @@ public class MinecraftVersionsManager {
         if (version.checkAssetsAndLibsIntegrity()) {
             if (session != null) {
                 VersionRunner.run(version, session.username, session.accessToken, session.uuid);
-            } else {
-                VersionRunner.run(version, Rutas.PLAYER_NAME, null, null);
             }
         }
     }

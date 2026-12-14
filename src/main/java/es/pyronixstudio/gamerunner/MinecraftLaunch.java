@@ -29,12 +29,7 @@ public class MinecraftLaunch {
     }
 
     private void init() {
-        MinecraftSession session = null;
-        if (Rutas.OFFLINE) {
-            new MinecraftVersionsManager().init(null);
-            return;
-        }
-        session = new AuthManager().startAuth();
+        MinecraftSession session = new AuthManager().startAuth();
         if (session == null) {
             System.err.println("No se pudo iniciar sesion con Microsoft");
             return;

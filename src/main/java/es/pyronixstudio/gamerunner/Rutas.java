@@ -1,10 +1,8 @@
 package es.pyronixstudio.gamerunner;
 
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 import java.util.function.Function;
 
 public final class Rutas {
@@ -28,8 +26,6 @@ public final class Rutas {
 
     public static final String MAX_RAM = ARGUMENTOS.get("maxRam");
     public static final String CUSTOM_JVM_ARGS = ARGUMENTOS.getOrDefault("customJvm", "");
-    public static final String PLAYER_NAME = ARGUMENTOS.getOrDefault("playerName", "Player");
-    public static final boolean OFFLINE = Boolean.parseBoolean(ARGUMENTOS.getOrDefault("offline", "false"));
 
     public static final Path LIBRARY_DIR = WORK_DIR.resolve("libraries");
     public static final Function<Path, Path> LIBRARY_FILE = LIBRARY_DIR::resolve;
@@ -45,9 +41,6 @@ public final class Rutas {
     public static final Function<String, Path> SPECIFIC_VERSION_FOLDER = VERSIONS_FOLDER::resolve;
     public static final Function<String, Path> VERSION_CLIENT_JAR = idVersion -> SPECIFIC_VERSION_FOLDER.apply(idVersion).resolve(String.format("%s.jar", idVersion));
     public static final Function<String, Path> VERSION_JSON_FILE = version -> SPECIFIC_VERSION_FOLDER.apply(version).resolve(String.format("%s.json", version));
-
-    public static final Function<String, UUID> OFFLINE_UUID = name -> UUID.nameUUIDFromBytes(String.format("OfflinePlayer:%s", name).getBytes(StandardCharsets.UTF_8));
-
     private Rutas() {
     }
 }

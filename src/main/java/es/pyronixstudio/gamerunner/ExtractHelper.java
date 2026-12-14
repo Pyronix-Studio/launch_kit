@@ -16,7 +16,6 @@ public class ExtractHelper {
             ZipEntry entry;
             while ((entry = zip.getNextEntry()) != null) {
                 if (!entry.isDirectory()) {
-                    // Tomamos solo el nombre del archivo, descartando carpetas
                     String fileName = new File(entry.getName()).getName();
                     File outFile = new File(outputDir, fileName);
                     if(outFile.exists())

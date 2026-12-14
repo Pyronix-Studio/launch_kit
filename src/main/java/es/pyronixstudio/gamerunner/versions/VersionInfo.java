@@ -2,40 +2,34 @@ package es.pyronixstudio.gamerunner.versions;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
-import com.google.gson.annotations.SerializedName;
 import com.google.gson.JsonSyntaxException;
+import com.google.gson.annotations.SerializedName;
 
 public class VersionInfo {
 
-    // Campos públicos
     public final String id;
     @SerializedName("url")
     public final String json_url;
     @SerializedName("type")
     public final String release_type;
 
-    // Constructor privado para inicialización
-    private VersionInfo(String id, String json_url, String release_type) {
+    private VersionInfo(String id, String jsonUrl, String releaseType) {
         this.id = id;
-        this.json_url = json_url != null ? json_url : "";
-        this.release_type = release_type != null ? release_type : "";
+        this.json_url = jsonUrl != null ? jsonUrl : "";
+        this.release_type = releaseType != null ? releaseType : "";
     }
 
-    // Crear VersionInfo local (sin JSON)
-    public static VersionInfo ofLocal(String id){
+    public static VersionInfo ofLocal(String id) {
         return new VersionInfo(id, "", "");
     }
 
-    // Parsear desde JSON string
     public static VersionInfo of(JsonObject jsonObject) {
         try {
             Gson gson = new Gson();
-            VersionInfo parsed = gson.fromJson(jsonObject, VersionInfo.class);
-            return parsed;
+            return gson.fromJson(jsonObject, VersionInfo.class);
         } catch (JsonSyntaxException e) {
             e.printStackTrace();
             return new VersionInfo("", "", "");
         }
     }
-
 }

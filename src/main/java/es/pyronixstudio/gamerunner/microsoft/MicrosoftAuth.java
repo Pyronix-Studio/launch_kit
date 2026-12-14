@@ -34,10 +34,8 @@ public class MicrosoftAuth implements IAuth {
     private final SecretKey secretKey;
 
     public MicrosoftAuth() throws Exception {
-        // Crear carpeta si no existe
         cacheFile.getParentFile().mkdirs();
 
-        // Cargar o generar clave
         if (keyFile.exists()) {
             byte[] keyBytes = Files.readAllBytes(keyFile.toPath());
             secretKey = new SecretKeySpec(keyBytes, "AES");

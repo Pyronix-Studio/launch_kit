@@ -9,16 +9,13 @@ public class VersionJson {
     public ArgumentsJson arguments;
     public String id;
     public String mainClass;
-    public String inheritsFrom; // opcional
-    public String type; // release, snapshot, etc.
+    public String inheritsFrom;
+    public String type;
 
     @SerializedName("assetIndex")
     public AssetsIndex assetIndex;
 
     public List<LibraryJson> libraries;
     public Downloads downloads;
-
-    //SON LOS GAME ARGS PARA VERSIONES MUY ANTIGUAS
     public String minecraftArguments;
-
 }

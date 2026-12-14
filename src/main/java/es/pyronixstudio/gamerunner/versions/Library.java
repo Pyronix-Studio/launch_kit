@@ -1,9 +1,13 @@
 package es.pyronixstudio.gamerunner.versions;
 
-import es.pyronixstudio.gamerunner.*;
+import es.pyronixstudio.gamerunner.DownloadHelper;
+import es.pyronixstudio.gamerunner.HashUtil;
+import es.pyronixstudio.gamerunner.MinecraftLaunch;
+import es.pyronixstudio.gamerunner.Rutas;
 import es.pyronixstudio.gamerunner.versions.jsonhelpers.DownloadInfo;
 import es.pyronixstudio.gamerunner.versions.jsonhelpers.LibraryJson;
-import es.pyronixstudio.gamerunner.versions.jsonhelpers.Rule;
+
+import java.util.Arrays;
 
 import java.io.File;
 import java.nio.file.Path;
@@ -60,25 +64,7 @@ public class Library {
         if (json.rules == null || json.rules.length == 0) {
             return true;
         }
-
-        String os = MinecraftLaunch.OS.name;
-
-        boolean foundApplicableRule = false;
-
-
-        for (Rule rule : json.rules) {
-            if (rule.os != null) {
-                if (!rule.os.name.equalsIgnoreCase(os)) {
-                    continue;
-                }
-            }
-            foundApplicableRule = true;
-            if ("disallow".equalsIgnoreCase(rule.action)) {
-                return false;
-            }
-        }
-
-        return foundApplicableRule;
+        return RuleMatcher.isAllowed(Arrays.asList(json.rules));
     }
 
 

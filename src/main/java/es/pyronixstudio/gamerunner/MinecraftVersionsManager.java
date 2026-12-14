@@ -64,14 +64,14 @@ public class MinecraftVersionsManager {
     }
 
     private void iniciarVersionSeleccionada(MinecraftSession session) {
-        if (session == null) {
-            System.err.println("Se requiere iniciar sesion con Microsoft");
-            return;
-        }
         VersionInfo elegida = VERSIONES.get(Rutas.MINECRAFT_VERSION);
         Version version = Version.of(elegida);
         if (version.checkAssetsAndLibsIntegrity()) {
-            VersionRunner.run(version, session.username, session.accessToken, session.uuid);
+            if (session != null) {
+                VersionRunner.run(version, session.username, session.accessToken, session.uuid);
+            } else {
+                VersionRunner.run(version, Rutas.PLAYER_NAME, null, null);
+            }
         }
     }
 

@@ -1,11 +1,8 @@
 package es.pyronixstudio.gamerunner.versions;
 
 import es.pyronixstudio.gamerunner.ExtractHelper;
-import es.pyronixstudio.gamerunner.MinecraftLaunch;
-import es.pyronixstudio.gamerunner.OS;
 import es.pyronixstudio.gamerunner.Rutas;
 import es.pyronixstudio.gamerunner.versions.jsonhelpers.ArgumentJson;
-import es.pyronixstudio.gamerunner.versions.jsonhelpers.Rule;
 import es.pyronixstudio.gamerunner.versions.jsonhelpers.VersionJson;
 
 import java.io.File;
@@ -36,13 +33,10 @@ public class VersionRunner {
     private final UUID runtimeUUID = UUID.randomUUID();
 
     private VersionRunner(Version version, String userName, String token, UUID uuid) {
-        if (userName == null || token == null || uuid == null) {
-            throw new IllegalArgumentException("Se requiere una sesion de Microsoft valida");
-        }
         this.version = version;
         this.username = userName;
         this.token = token;
-        this.uuid = uuid;
+        this.uuid = uuid == null ? Rutas.OFFLINE_UUID.apply(userName) : uuid;
         this.nativePath = Rutas.SPECIFIC_VERSION_FOLDER.apply(version.versionJson.id).resolve(String.format("natives-%s", runtimeUUID));
         this.legacyVersion = version.versionJson.arguments == null;
     }
@@ -51,6 +45,7 @@ public class VersionRunner {
         finalArgumentToStart.add(Rutas.JAVA_EXECUTABLE_FILE.toAbsolutePath().toString());
         addCustomJvmArgs();
         generateArguments();
+        ensureMemoryArg();
         extractNatives();
 
         if (finalArgumentToStart.isEmpty()) {
@@ -91,22 +86,39 @@ public class VersionRunner {
         addGameArgument("assets_root", Rutas.ASSETS_FOLDER.toAbsolutePath());
         addGameArgument("assets_index_name", json.assetIndex.id);
         addGameArgument("auth_uuid", uuid);
-        addGameArgument("auth_access_token", token);
-        addGameArgument("auth_session", token);
-        addGameArgument("user_type", "msa");
+        addGameArgument("auth_access_token", token == null ? "0" : token);
+        addGameArgument("auth_session", token == null ? "0" : token);
+        addGameArgument("clientid", Rutas.CLIENT_ID);
+        addGameArgument("auth_xuid", "0");
+        addGameArgument("user_type", token == null ? "offline" : "msa");
         addGameArgument("version_type", json.type);
     }
 
     private void appendModernArguments(VersionJson json) {
         for (ArgumentJson arg : json.arguments.jvm) {
-            if (!isValid(arg.rules)) {
+            if (!RuleMatcher.isAllowed(arg.rules)) {
                 continue;
             }
             arg.getAllValues().forEach(value -> finalArgumentToStart.add(replaceVariables(value, jvmArguments)));
         }
+        boolean userSetMemory = Rutas.MAX_RAM != null && !Rutas.MAX_RAM.isBlank();
+        if (json.arguments.defaultUserJvm != null) {
+            for (ArgumentJson arg : json.arguments.defaultUserJvm) {
+                if (!RuleMatcher.isAllowed(arg.rules)) {
+                    continue;
+                }
+                arg.getAllValues().forEach(value -> {
+                    String resolved = replaceVariables(value, jvmArguments);
+                    if ((resolved.startsWith("-Xms") || resolved.startsWith("-Xmx")) && userSetMemory) {
+                        return;
+                    }
+                    finalArgumentToStart.add(resolved);
+                });
+            }
+        }
         finalArgumentToStart.add(version.mainClass);
         for (ArgumentJson arg : json.arguments.game) {
-            if (!isValid(arg.rules)) {
+            if (!RuleMatcher.isAllowed(arg.rules)) {
                 continue;
             }
             arg.getAllValues().forEach(value -> finalArgumentToStart.add(replaceVariables(value, gameArguments)));
@@ -130,31 +142,6 @@ public class VersionRunner {
         finalArgumentToStart.addAll(Arrays.asList(arg.split(" ")));
     }
 
-    private boolean isValid(List<Rule> reglas) {
-        if (reglas == null || reglas.isEmpty()) {
-            return true;
-        }
-        boolean allowed = true;
-        for (Rule rule : reglas) {
-            OS ruleOs = rule.os;
-            if (ruleOs == null) {
-                return false;
-            }
-            if (!ruleOs.arch.isEmpty()) {
-                if (!ruleOs.arch.equalsIgnoreCase(MinecraftLaunch.OS.arch)) {
-                    allowed = false;
-                }
-            }
-            if (MinecraftLaunch.OS.name.equalsIgnoreCase(ruleOs.name)) {
-                if (!rule.action.equalsIgnoreCase("allow")) {
-                    allowed = false;
-                }
-            } else {
-                allowed = false;
-            }
-        }
-        return allowed;
-    }
 
     private void addJvmArgument(String key, Object value) {
         jvmArguments.put(argumentKeyFormat(key), value.toString());
@@ -176,7 +163,9 @@ public class VersionRunner {
     }
 
     private void addCustomJvmArgs() {
-        finalArgumentToStart.add(String.format("-Xmx%s", Rutas.MAX_RAM));
+        if (Rutas.MAX_RAM != null && !Rutas.MAX_RAM.isBlank()) {
+            finalArgumentToStart.add(String.format("-Xmx%s", Rutas.MAX_RAM));
+        }
         String customArg = Rutas.CUSTOM_JVM_ARGS.replace("\"", "");
         List<String> customArgs = List.of(customArg.split(" "));
         if (!customArgs.isEmpty()) {
@@ -187,6 +176,15 @@ public class VersionRunner {
                 finalArgumentToStart.add(arg);
             });
         }
+    }
+
+    private void ensureMemoryArg() {
+        for (String arg : finalArgumentToStart) {
+            if (arg.startsWith("-Xmx")) {
+                return;
+            }
+        }
+        finalArgumentToStart.add(1, "-Xmx2G");
     }
 
     private void extractNatives() {

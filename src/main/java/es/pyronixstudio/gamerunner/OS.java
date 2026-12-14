@@ -1,9 +1,14 @@
 package es.pyronixstudio.gamerunner;
 
+import es.pyronixstudio.gamerunner.versions.jsonhelpers.OsVersionRange;
+
 public class OS {
 
     public final String name = detectOS();
     public final String arch = getNormalizedArch();
+    public final String runtimeVersion = detectVersion();
+    public String version;
+    public OsVersionRange versionRange;
 
     public boolean isWindows(){
         return name.equals("windows");
@@ -42,5 +47,24 @@ public class OS {
         return arch;
     }
 
-
+    public static String detectVersion() {
+        String version = System.getProperty("os.version");
+        if (version == null) {
+            return "";
+        }
+        String osName = System.getProperty("os.name", "").toLowerCase();
+        if (!osName.contains("win")) {
+            return version;
+        }
+        try {
+            Process process = new ProcessBuilder("cmd", "/c", "ver").start();
+            String output = new String(process.getInputStream().readAllBytes()).trim();
+            java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("(\\d+\\.\\d+\\.\\d+(?:\\.\\d+)?)").matcher(output);
+            if (matcher.find()) {
+                return matcher.group(1);
+            }
+        } catch (Exception ignored) {
+        }
+        return version;
+    }
 }

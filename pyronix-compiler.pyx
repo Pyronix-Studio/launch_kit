@@ -1,3 +1,0 @@
-gradle_clean
-gradle_build
-gradle_move_all

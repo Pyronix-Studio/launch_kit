@@ -6,6 +6,15 @@ public class AuthManager {
 
     public MinecraftSession startAuth() {
         try {
+
+            // Intentar recuperar la sesión cacheada.
+            System.out.println("Comprobando sesión de Minecraft cacheada");
+            MinecraftSession cached = MinecraftAuthCache.getCachedSession();
+            if (cached != null) {
+                System.out.println("Cuenta verificada: " + cached.username);
+                return cached;
+            }
+
             System.out.println("Intentando Obtener Token de Microsoft");
             String microsoftToken = new MicrosoftAuth().auth();
             if (microsoftToken == null) {
@@ -52,7 +61,7 @@ public class AuthManager {
                 System.err.println("El UUID del perfil de Minecraft no es valido");
                 return null;
             }
-
+            MinecraftAuthCache.save(mc, profile);
             System.out.println("Cuenta verificada: " + profile.name);
             return new MinecraftSession(mc.access_token, profile.name, uuid);
         } catch (Exception e) {

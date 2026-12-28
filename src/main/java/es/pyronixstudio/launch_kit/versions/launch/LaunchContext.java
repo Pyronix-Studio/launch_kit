@@ -21,6 +21,7 @@ public class LaunchContext {
     public final Path nativePath;
     public final Map<String, String> gameArguments = new HashMap<>();
     public final Map<String, String> jvmArguments = new HashMap<>();
+    public final Map<String, String> secretArguments = new HashMap<>();
     public final List<String> command = new ArrayList<>();
 
     public LaunchContext(Version version, String username, String token, UUID uuid) {
@@ -31,5 +32,45 @@ public class LaunchContext {
         this.uuid = uuid;
         this.runtimeUUID = UUID.randomUUID();
         this.nativePath = Rutas.SPECIFIC_VERSION_FOLDER.apply(json.id).resolve(String.format("natives-%s", runtimeUUID));
+    }
+
+    public void setSecretArgument(String name, String value) {
+        String key = normalizeKey(name);
+        if (value == null) {
+            secretArguments.remove(key);
+            return;
+        }
+        secretArguments.put(key, value);
+    }
+
+    public Map<String, String> getAllGameArguments() {
+        Map<String, String> all = new HashMap<>(gameArguments);
+        all.putAll(secretArguments);
+        return all;
+    }
+
+    public List<String> getCommandForArgumentsFile() {
+        if (secretArguments.isEmpty()) {
+            return command;
+        }
+        List<String> sanitized = new ArrayList<>(command.size());
+        for (String arg : command) {
+            String value = arg;
+            for (Map.Entry<String, String> secret : secretArguments.entrySet()) {
+                String secretValue = secret.getValue();
+                if (secretValue != null && !secretValue.isEmpty() && !"0".equals(secretValue)) {
+                    value = value.replace(secretValue, "***");
+                }
+            }
+            sanitized.add(value);
+        }
+        return sanitized;
+    }
+
+    private static String normalizeKey(String name) {
+        if (name.startsWith("${") && name.endsWith("}")) {
+            return name;
+        }
+        return String.format("${%s}", name);
     }
 }

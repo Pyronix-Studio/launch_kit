@@ -19,7 +19,7 @@ public class ModernLaunchFormatResolver implements LaunchFormatResolver {
         addArguments(context, context.json.arguments.jvm, context.jvmArguments);
         addDefaultUserJvm(context);
         context.command.add(context.version.mainClass);
-        addArguments(context, context.json.arguments.game, context.gameArguments);
+        addArguments(context, context.json.arguments.game, context.getAllGameArguments());
     }
 
     private void addArguments(LaunchContext context, List<ArgumentJson> arguments, Map<String, String> variables) {

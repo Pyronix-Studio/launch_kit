@@ -29,7 +29,7 @@ public class LibraryResolver {
     }
 
     public Path classPathFile(UUID runtimeUUID) {
-        File file = clientInvokerJar.getParent().resolve(String.format("argument-%s.txt", runtimeUUID)).toFile();
+        File file = clientInvokerJar.getParent().resolve(String.format("library-%s.txt", runtimeUUID)).toFile();
         try (FileWriter fw = new FileWriter(file)) {
             fw.write(generateLibrariesClassPathLegacy());
         } catch (IOException e) {

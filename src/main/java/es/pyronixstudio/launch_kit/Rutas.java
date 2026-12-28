@@ -9,7 +9,7 @@ public final class Rutas {
     private static final Map<String, String> ARGUMENTOS = MinecraftLaunch.argumentos;
 
     public static final String CLIENT_ID = "dde22f3c-43ae-4c60-9921-8b5abd41f104";
-    public static final Set<String> SCOPES = Set.of("offline_access XboxLive.signin");
+    public static final Set<String> SCOPES = Set.of("offline_access", "XboxLive.signin");
     public static final String REDIRECT_URL = "http://localhost:3000";
 
     public static final String VERSION_MANIFEST_URL = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
@@ -20,6 +20,7 @@ public final class Rutas {
     public static boolean NO_CHECK_RESOURCES = Boolean.parseBoolean(ARGUMENTOS.getOrDefault("noChecking", "false"));
 
     public static final Path WORK_DIR = Path.of(ARGUMENTOS.getOrDefault("workDir", "."));
+    public static final Path AUTH_CACHE_FILE = WORK_DIR.resolve("auth-cache.json");
     public static final Path GAME_DIR = WORK_DIR.resolve(ARGUMENTOS.getOrDefault("gameDir", "."));
     public static final Path JAVA_DIR = WORK_DIR.resolve(ARGUMENTOS.getOrDefault("javaDir", System.getProperty("java.home")));
     public static final Path JAVA_EXECUTABLE_FILE = JAVA_DIR.resolve("bin").resolve(MinecraftLaunch.OS.isWindows() ? "java.exe" : "java");

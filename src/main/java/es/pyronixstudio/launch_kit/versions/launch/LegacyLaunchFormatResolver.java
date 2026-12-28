@@ -25,7 +25,7 @@ public class LegacyLaunchFormatResolver implements LaunchFormatResolver {
         context.command.add(context.jvmArguments.get(key("classpath")));
         context.command.add(context.version.mainClass);
 
-        String arg = replaceVariables(context.json.minecraftArguments, context.gameArguments);
+        String arg = replaceVariables(context.json.minecraftArguments, context.getAllGameArguments());
         context.command.addAll(Arrays.asList(arg.split(" ")));
     }
 

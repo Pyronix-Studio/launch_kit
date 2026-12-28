@@ -11,8 +11,8 @@ import es.pyronixstudio.launch_kit.versions.assets.AssetsIndexReader;
 import es.pyronixstudio.launch_kit.versions.assets.Resource;
 import es.pyronixstudio.launch_kit.versions.jsonhelpers.ArgumentJson;
 import es.pyronixstudio.launch_kit.versions.jsonhelpers.ArgumentJsonAdapter;
-import es.pyronixstudio.launch_kit.versions.jsonhelpers.AssetsIndex;
 import es.pyronixstudio.launch_kit.versions.jsonhelpers.Asset;
+import es.pyronixstudio.launch_kit.versions.jsonhelpers.AssetsIndex;
 import es.pyronixstudio.launch_kit.versions.jsonhelpers.AssetsJsonIndex;
 import es.pyronixstudio.launch_kit.versions.jsonhelpers.DownloadInfo;
 import es.pyronixstudio.launch_kit.versions.jsonhelpers.VersionJson;
@@ -37,7 +37,7 @@ public class Version {
     private final VersionInfo versionInfo;
     public final Version inheritsFrom;
     public final VersionJson versionJson;
-    public final Path clientJar;
+    public  Path clientJar;
     public final String mainClass;
     public AssetsJsonIndex jsonAssets;
     public LibraryResolver libraryResolver;
@@ -71,6 +71,9 @@ public class Version {
         }
         Version parent = Version.of(parentInfo, libraryResolver);
         inheritFromParent(parent);
+        if(versionJson.downloads == null){
+            versionJson.downloads = parent.versionJson.downloads;
+        }
         return parent;
     }
 
@@ -108,13 +111,8 @@ public class Version {
         }
         boolean mapToResources = jsonAssets.mapToResources;
         List<Asset> assets = jsonAssets.assets;
-        int countAssets = assets.size();
-        for (int i = 0; i < countAssets; i++) {
-            Asset asset = assets.get(i);
-            Resource.of(asset).check(mapToResources);
-            System.out.println(String.format("Checking Or Downloading Asset %s / %s", i + 1, countAssets));
-        }
-        return true;
+        int workers = Math.clamp(Runtime.getRuntime().availableProcessors() / 2, 1, 2);
+        return Resource.checkAll(assets, mapToResources, workers);
     }
 
     private File getAssetsJson() {

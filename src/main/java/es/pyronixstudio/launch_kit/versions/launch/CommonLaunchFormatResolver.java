@@ -16,9 +16,9 @@ public class CommonLaunchFormatResolver implements LaunchFormatResolver {
         context.jvmArguments.put(key("launcher_name"), "PyronixLauncher");
         context.jvmArguments.put(key("launcher_version"), "21");
         context.jvmArguments.put(key("library_directory"), Rutas.LIBRARY_DIR.toAbsolutePath().toString());
-        if (context.version.hasParent()) {
-            context.jvmArguments.put(key("version_name"), context.version.inheritsFrom.versionJson.id);
-        }
+
+            context.jvmArguments.put(key("version_name"), context.json.id);
+
         context.jvmArguments.put(key("classpath_separator"), File.pathSeparator);
 
         context.gameArguments.put(key("auth_player_name"), context.username);
@@ -29,9 +29,9 @@ public class CommonLaunchFormatResolver implements LaunchFormatResolver {
             context.gameArguments.put(key("assets_index_name"), context.json.assetIndex.id);
         }
         context.gameArguments.put(key("auth_uuid"), context.uuid.toString());
-        context.gameArguments.put(key("auth_access_token"), context.token == null ? "0" : context.token);
-        context.gameArguments.put(key("auth_session"), context.token == null ? "0" : context.token);
-        context.gameArguments.put(key("clientid"), Rutas.CLIENT_ID);
+        context.setSecretArgument("auth_access_token", context.token == null ? "0" : context.token);
+        context.setSecretArgument("auth_session", context.token == null ? "0" : context.token);
+        context.setSecretArgument("clientid", Rutas.CLIENT_ID);
         context.gameArguments.put(key("auth_xuid"), "0");
         context.gameArguments.put(key("user_type"), context.token == null ? "offline" : "msa");
         context.gameArguments.put(key("version_type"), context.json.type);

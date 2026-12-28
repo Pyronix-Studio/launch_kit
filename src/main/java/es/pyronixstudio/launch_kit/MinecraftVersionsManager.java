@@ -20,13 +20,12 @@ public class MinecraftVersionsManager {
     public static final Map<String, VersionInfo> VERSIONES = new HashMap<>();
 
     public void init(MinecraftSession session) {
-        cargarVersionesRemotas();
         cargarVersionesLocales();
+        cargarVersionesRemotas();
+
         if (Rutas.MINECRAFT_VERSION != null) {
             iniciarVersionSeleccionada(session);
-            return;
         }
-        iniciarGui();
     }
 
     private void cargarVersionesLocales() {
@@ -47,6 +46,7 @@ public class MinecraftVersionsManager {
     }
 
     private void cargarVersionesRemotas() {
+        System.out.println("Version not found in local consulting Minecraft Manifest.");
         try {
             EasyHttpRequest request = EasyHttpRequest.newBuilder().url(Rutas.VERSION_MANIFEST_URL).build();
             EasyHttpResponse<String> response = MinecraftLaunch.client.send(request, EasyBodyHandler.ofString());
@@ -70,8 +70,5 @@ public class MinecraftVersionsManager {
                 VersionRunner.run(version, session.username, session.accessToken, session.uuid);
             }
         }
-    }
-
-    private void iniciarGui() {
     }
 }

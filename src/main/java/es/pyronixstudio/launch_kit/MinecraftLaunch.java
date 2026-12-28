@@ -13,13 +13,28 @@ public class MinecraftLaunch {
     public static final OS OS = new OS();
 
     public static void main(String[] args) {
-        for (int i = 0; i < args.length; i += 2) {
+        for (int i = 0; i < args.length;) {
             String clave = args[i];
+
             if (!clave.startsWith("--")) {
+                i++;
                 continue;
             }
-            String valor = args[i + 1];
-            argumentos.put(clave.substring(2), valor);
+
+            StringBuilder valor = new StringBuilder();
+
+            i++;
+
+            while (i < args.length && !args[i].startsWith("--")) {
+                if (!valor.isEmpty()) {
+                    valor.append(" ");
+                }
+
+                valor.append(args[i]);
+                i++;
+            }
+
+            argumentos.put(clave.substring(2), valor.toString());
         }
         try {
             new MinecraftLaunch().init();

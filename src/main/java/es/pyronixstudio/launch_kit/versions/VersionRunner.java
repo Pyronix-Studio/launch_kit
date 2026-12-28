@@ -9,10 +9,13 @@ import es.pyronixstudio.launch_kit.versions.launch.LegacyLaunchFormatResolver;
 import es.pyronixstudio.launch_kit.versions.launch.ModernLaunchFormatResolver;
 
 import java.io.File;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 public class VersionRunner {
 
@@ -21,6 +24,7 @@ public class VersionRunner {
     }
 
     private final LaunchContext context;
+    private volatile Process gameProcess;
     private final CommonLaunchFormatResolver commonResolver = new CommonLaunchFormatResolver();
     private final List<LaunchFormatResolver> formatResolvers = List.of(
             new ModernLaunchFormatResolver(),
@@ -32,6 +36,7 @@ public class VersionRunner {
     }
 
     private void run() {
+        registerShutdownCleanup();
         context.command.add(Rutas.JAVA_EXECUTABLE_FILE.toAbsolutePath().toString());
         addCustomJvmArgs();
         commonResolver.resolve(context);
@@ -87,7 +92,7 @@ public class VersionRunner {
     private void writeArgumentsFile() {
         try {
             Path file = Rutas.GAME_DIR.resolve("arguments.txt");
-            Files.write(file, context.command);
+            Files.write(file, context.getCommandForArgumentsFile());
             System.out.println("Argumentos escritos en: " + file.toAbsolutePath());
         } catch (Exception e) {
             e.printStackTrace();
@@ -103,33 +108,61 @@ public class VersionRunner {
             ProcessBuilder builder = new ProcessBuilder(context.command);
             builder.directory(gameDirFile);
             builder.inheritIO();
-            int exitCode = builder.start().waitFor();
+            gameProcess = builder.start();
+            int exitCode = gameProcess.waitFor();
             System.out.println("El programa terminó con código: " + exitCode);
-            cleanupNativesDirectory();
-            registerShutdownCleanup();
         } catch (Exception e) {
             e.printStackTrace();
+        } finally {
+            cleanupTempFiles();
+        }
+    }
+
+    private void cleanupTempFiles() {
+        cleanupClassPathFile();
+        cleanupNativesDirectory();
+    }
+
+    private void cleanupClassPathFile() {
+        String classpath = context.jvmArguments.get("${classpath}");
+        if (classpath != null && classpath.startsWith("@")) {
+            deleteRecursively(Path.of(classpath.substring(1)));
         }
     }
 
     private void cleanupNativesDirectory() {
-        File[] files = context.nativePath.toFile().listFiles();
-        if (files == null) {
-            return;
-        }
-        for (File file : files) {
-            file.delete();
+        deleteRecursively(context.nativePath);
+    }
+
+    private void deleteRecursively(Path path) {
+        try {
+            if (Files.notExists(path)) {
+                return;
+            }
+            try (Stream<Path> paths = Files.walk(path)) {
+                paths.sorted(Comparator.reverseOrder()).forEach(p -> {
+                    try {
+                        Files.deleteIfExists(p);
+                    } catch (IOException ignored) {
+                    }
+                });
+            }
+        } catch (IOException ignored) {
         }
     }
 
     private void registerShutdownCleanup() {
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            Process process = gameProcess;
+            if (process != null && process.isAlive()) {
+                process.destroyForcibly();
+            }
+            cleanupTempFiles();
             String classpath = context.jvmArguments.get("${classpath}");
             if (classpath != null && classpath.startsWith("@")) {
-                Path rutaClassPathFile = Path.of(classpath.substring(1));
-                rutaClassPathFile.toFile().delete();
+                Path.of(classpath.substring(1)).toFile().deleteOnExit();
             }
-            context.nativePath.toFile().delete();
-        }));
+            context.nativePath.toFile().deleteOnExit();
+        }, "pyronix-cleanup"));
     }
 }
